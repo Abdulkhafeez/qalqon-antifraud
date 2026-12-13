@@ -186,3 +186,15 @@ def test_static_pages_are_served(api):
     for path in ("/", "/app.js", "/i18n.js", "/style.css", "/logo.svg"):
         assert api.get(path).status_code == 200
     assert "Qalqon" in api.get("/").text
+
+
+def test_damage_counts_only_victims_money(project):
+    """Ущерб — деньги жертв: переводы дропов, счетов обнала и сборщиков не складываются второй раз."""
+    from antifraud.server import State, create_app
+    st = State(2, "data", use_cache=False)
+    s = TestClient(create_app(st)).get("/api/summary").json()
+    cur, n = st.t[st.current], st.res.network
+    bad = cur[(cur["is_fraud"] == 1) & (cur["status"] == "success") & ~cur["scheme"].isin(["mule_out", "cash_out", "cash_merchant"])]
+    victims = bad[~bad["client_id"].isin(n.mules | n.cash | n.collectors)]
+    assert s["victim_amount"] == pytest.approx(float(victims["amount"].sum())) and s["victims"] == victims["client_id"].nunique()
+    assert s["network"]["mules_total"] == len(n.mules) >= s["network"]["mules"]

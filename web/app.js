@@ -35,7 +35,7 @@ async function api(url, body) {
   if (!r.ok) throw new Error(typeof j.detail === "string" ? serverMsg(j.detail) : t("err.input"));
   return j;
 }
-const fail = e => { const s = $("#status"); s.hidden = false; s.className = "notice error"; s.textContent = t("err", {m: e.message}); };
+const fail = e => { const s = $("#status"); s.hidden = false; s.className = "notice error"; s.removeAttribute("data-i18n"); s.textContent = t("err", {m: e.message}); };   // смена языка не затирает ошибку
 
 /* --- навигация --- */
 const loaded = new Set(); let tab = "overview";
@@ -71,6 +71,7 @@ function themeBtn() {
   b.innerHTML = `${icon(d ? "sun" : "moon")}<span class="full">${esc(t(d ? "theme.light" : "theme.dark"))}</span>`;
   b.setAttribute("aria-label", `${t("theme")}: ${t(d ? "theme.dark" : "theme.light")}`);
 }
+dark.addEventListener?.("change", () => themeBtn());   // системная тема сменилась: кнопка показывает новое состояние
 $("#theme").onclick = () => { const th = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; applyTheme(th); store.set("qalqon.theme", th); themeBtn(); };
 $$("#langs button").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 function setLang(l) {
@@ -147,7 +148,7 @@ function renderTable() {
   const d = lastOps; if (!d) return;
   $("#table").innerHTML = d.total ? table(d.items) : `<p class="empty">${esc(t("ops.none"))}</p>`;
   $$("#table tr.go").forEach(r => r.onclick = () => openTx(r.dataset.tx));
-  $("#page").textContent = d.total ? t("pg.of", {a: num(offset + 1), b: num(offset + d.items.length), n: num(d.total)}) : ""; $("#prev").disabled = !offset; $("#next").disabled = offset + 50 >= d.total;
+  $("#page").textContent = d.total ? t("pg.of", {a: num(offset + 1), b: num(offset + d.items.length), n: num(d.total)}) + (document.documentElement.dataset.static ? t("pg.sample") : "") : ""; $("#prev").disabled = !offset; $("#next").disabled = offset + 50 >= d.total;
 }
 const table = rows => `<table><thead><tr><th>${esc(t("th.time"))}</th><th>${esc(t("th.client"))}</th><th>${esc(t("th.to"))}</th><th class="n">${esc(t("th.amount"))}</th><th class="n">${esc(t("th.ratio"))}</th><th>${esc(t("th.level"))}</th><th>${esc(t("th.reason"))}</th></tr></thead><tbody>${rows.map(o =>
   `<tr class="go" data-tx="${esc(o.transaction_id)}"><td class="t">${when(o.timestamp)}</td><td><button class="link">${esc(o.client_id)}</button></td><td><span class="who"><span class="tile s">${icon(o.type === "p2p" ? "send" : "shop")}</span>${esc(o.counterparty)}</span></td><td class="n"><b>${num(o.amount)}</b>${o.status === "failed" ? `<br><small>${esc(t("declined"))}</small>` : ""}</td><td class="n">×${o.ratio.toLocaleString(loc())}</td><td>${level(o.level)}</td><td>${esc(o.scheme ? schemeName(o.scheme) : t("noscheme"))}</td></tr>`).join("")}</tbody></table>`;

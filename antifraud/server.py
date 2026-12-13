@@ -152,15 +152,18 @@ def create_app(state: State) -> FastAPI:
         day = bad.groupby(bad["timestamp"].dt.date).agg(n=("amount", "size"), amount=("amount", "sum"))
         day = day.reindex(pd.date_range(cur["timestamp"].min().date(), cur["timestamp"].max().date()).date, fill_value=0)   # дни без находок тоже видны
         schemes = bad.groupby("scheme").agg(n=("amount", "size"), amount=("amount", "sum")).sort_values("n", ascending=False)
-        stopped = bad[(bad["status"] == "success") & ~bad["scheme"].isin(["mule_out", "cash_out", "cash_merchant"])]
         n = state.res.network
+        # Ущерб считаем по деньгам жертв: переводы самих дропов, счетов обнала и сборщиков — это те же деньги дальше по цепочке
+        stopped = bad[(bad["status"] == "success") & ~bad["scheme"].isin(["mule_out", "cash_out", "cash_merchant"])
+                      & ~bad["client_id"].isin(n.mules | n.cash | n.collectors)]
         return {"stage": state.stage, "operations": len(cur), "fraud": len(bad), "period": [str(cur["timestamp"].min()), str(cur["timestamp"].max())],
                 "victim_amount": float(stopped["amount"].sum()), "victims": int(stopped["client_id"].nunique()),
                 "levels": {k: int((cur["level"] == k).sum()) for k in (LIGHT, MEDIUM, HIGH)}, "actions": ACTIONS,
                 "days": [{"date": str(d), "n": int(v.n), "amount": float(v.amount)} for d, v in day.iterrows()],
                 "schemes": [{"id": k, "name": SCHEMES[k], "n": int(v.n), "amount": float(v.amount)} for k, v in schemes.iterrows()],
                 "hours": cur.groupby("hour")["is_fraud"].mean().reindex(range(24), fill_value=0).round(5).tolist(),
-                "network": {"mules": len(n.mules & set(cur["recipient_id"].dropna())), "cash": len(n.cash), "collectors": len(n.collectors), "merchants": len(n.cash_merchants)},
+                "network": {"mules": len(n.mules & set(cur["recipient_id"].dropna())), "mules_total": len(n.mules),   # активные на этапе и за всю историю
+                            "cash": len(n.cash), "collectors": len(n.collectors), "merchants": len(n.cash_merchants)},
                 "ml": state.res.report["ml"], "llm": {"ready": state.llm.ready, "model": state.llm.model if state.llm.ready else None},
                 "complaints": state.complaints.to_dict("records"), "i18n": bundle()}
 
