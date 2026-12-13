@@ -53,7 +53,7 @@ function head() {
   $("#ptitle").textContent = t("page." + PAGES[tab]);
   $("#psub").textContent = t("page." + PAGES[tab] + ".sub", {stage: sum?.stage ?? 1});
   if (sum) { const c = $("#stage"); c.hidden = false;
-    c.innerHTML = `${esc(t("stage", {n: sum.stage}))} · ${sum.llm.ready ? `<b>●</b> ${esc(t("llm.on", {m: sum.llm.model}))}` : esc(t("llm.off"))}`; }
+    c.innerHTML = esc(t("stage", {n: sum.stage})) + (!sum.llm ? "" : sum.llm.ready ? ` · <b>●</b> ${esc(t("llm.on", {m: sum.llm.model}))}` : ` · ${esc(t("llm.off"))}`); }
 }
 
 /* --- язык и тема --- */
@@ -179,10 +179,11 @@ function renderDrawer() {
   $("#all").onclick = () => { closeDrawer(); openOps({q: o.client_id}); };
   if (o.sent) $("#send").disabled = true;
   $("#ai").onclick = async e => {
-    const b = e.currentTarget; b.disabled = true; b.textContent = t("asking");
-    try { aiAnswer = {...await api(`/api/operations/${encodeURIComponent(id)}/explain?lang=${LANG}`, {}), lang: LANG}; }
-    catch (err) { aiAnswer = {error: err.message, lang: LANG}; }
-    if (card === o) renderDrawer();
+    const b = e.currentTarget, lang = LANG; b.disabled = true; b.textContent = t("asking");
+    let a;
+    try { a = await api(`/api/operations/${encodeURIComponent(id)}/explain?lang=${lang}`, {}); }
+    catch (err) { a = {error: err.message}; }
+    if (card === o && lang === LANG) { aiAnswer = {...a, lang}; renderDrawer(); }   // пока ИИ думал, могли открыть другую карточку или сменить язык
   };
   $("#send")?.addEventListener("click", async e => { try { addAlert(await api("/api/click/alerts", {transaction_id: id})); o.sent = true; e.target.textContent = t("sent"); e.target.disabled = true; } catch (err) { fail(err); } });
 }
@@ -316,5 +317,6 @@ play.onclick = () => {
   try {
     sum = await api("/api/summary");
     schemeOptions(); overview(); tipOn($("#overview")); $("#status").hidden = true; show("overview"); examples().catch(() => {}); loadInbox();
+    if (!sum.llm) { sum.llm = await api("/api/llm"); head(); }   // на сайте статус LLM приходит отдельно, чтобы не задерживать экран
   } catch (e) { fail(e); }
 })();

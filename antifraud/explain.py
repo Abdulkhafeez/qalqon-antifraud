@@ -84,6 +84,15 @@ def localized(row: pd.Series, scores: pd.Series) -> dict:
     return {lg: {"facts": facts(row, scores, lg), "explanation": template(row, scores, lg)} for lg in LANGS}
 
 
+def no_thinking(base: str, model: str) -> dict:
+    """DeepSeek и Qwen по умолчанию долго размышляют и не уложились бы в timeout."""
+    if "api.deepseek.com" in base:
+        return {"thinking": {"type": "disabled"}}
+    if "openrouter.ai" in base and model.startswith(("deepseek/", "qwen/")):
+        return {"reasoning": {"effort": "none"}}
+    return {}
+
+
 class LLM:
     """Любой API, совместимый с OpenAI Chat Completions: задайте LLM_BASE_URL, LLM_API_KEY, LLM_MODEL."""
 
@@ -116,7 +125,7 @@ class LLM:
         if key in self.cache:
             return self.cache[key]
         try:
-            r = self.http.post(f"{self.base}/chat/completions", timeout=timeout, headers={"Authorization": f"Bearer {self.key}"}, json={
+            r = self.http.post(f"{self.base}/chat/completions", timeout=timeout, headers={"Authorization": f"Bearer {self.key}"}, json=no_thinking(self.base, self.model) | {
                 "model": self.model, "messages": [{"role": "system", "content": PROMPT + LANG_NOTE.get(lang, "")},
                                                   {"role": "user", "content": "Факты:\n- " + "\n- ".join(f)}]})
             r.raise_for_status()

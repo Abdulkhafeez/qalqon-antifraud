@@ -1,5 +1,6 @@
 "use strict";
 /* Веб-демо без Python-сервера: ответы /api/* берутся из заранее сохранённых JSON (antifraud/export_static.py).
+   Только «Спросить ИИ» обращается к настоящей функции /api/explain (web/api/explain.js); без неё остаются правила.
    Подключается только в статической копии сайта, перед app.js. */
 (() => {
   const SHARDS = 64, cache = {};
@@ -33,11 +34,19 @@
     return {...c, id: `S${Date.now()}${seq++}`, sent_at: new Date().toISOString(), reason: c.explanation, reasons, source, status: "new", kind: KIND(c.scheme), webhook: "веб-демо"};
   }
 
+  const llmStatus = () => window.__realFetch("/api/explain").then(r => r.json()).catch(() => ({ready: false, model: null}));
+  async function askAI(id, lang) {
+    const r = await window.__realFetch(`/api/explain?id=${id}&lang=${lang}`).catch(() => null);
+    if (!r) return {error: "LLM недоступна: нет связи"};
+    return r.json().catch(() => ({error: r.status === 404 ? "LLM отключена в веб-демо" : `LLM вернула код ${r.status}`}));   // не JSON: функции нет или она упала
+  }
+
   window.fetch = async (url, opt = {}) => {
     const u = new URL(url, location.href);
     if (!u.pathname.startsWith("/api/")) return window.__realFetch(url, opt);
     const p = u.pathname, post = (opt.method || "GET") === "POST", body = opt.body ? JSON.parse(opt.body) : {};
     if (p === "/api/summary") return json(await load("/data/summary.json"));
+    if (p === "/api/llm") return json(await llmStatus());
     if (p === "/api/network") return json(await load("/data/network.json"));
     if (p === "/api/operations") return json(await ops(u.searchParams));
     let m = /^\/api\/operations\/([^/]+)(\/explain)?$/.exec(p);
@@ -46,7 +55,10 @@
       if (!c) return json({detail: "Операция не найдена"}, 404);
       if (!m[2]) return json(c);
       const lang = u.searchParams.get("lang") || "ru";
-      return json({level: c.level, explanation: (c.i18n?.[lang] || c).explanation, source: "правила", error: "LLM отключена в веб-демо"});
+      const rules = {level: c.level, explanation: (c.i18n?.[lang] || c).explanation, source: "правила"};
+      if (!c.facts.length) return json({...rules, error: "Для этой операции нет фактов в веб-демо"});
+      const a = await askAI(c.transaction_id, lang);
+      return json(a.explanation ? a : {...rules, error: a.error});
     }
     if (p === "/api/check") {
       const r = (await load("/data/checks.json"))[[body.client_id, body.counterparty, Math.round(body.amount), (body.timestamp || "").slice(0, 16)].join("|")];

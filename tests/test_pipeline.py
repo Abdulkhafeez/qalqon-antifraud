@@ -53,6 +53,14 @@ def test_missing_stage_and_columns_give_clear_errors(project):
         data.load(1)
 
 
+def test_deepseek_thinking_is_off(project, monkeypatch):
+    res, sent = pipeline.run(1, log=lambda *_: None), []
+    for base in ("https://api.deepseek.com", "https://llm.example/v1"):
+        monkeypatch.setenv("LLM_BASE_URL", base)
+        llm(monkeypatch, lambda r: sent.append(json.loads(r.content)) or httpx.Response(500)).review(res.tx.iloc[0], res.scores.iloc[0])
+    assert sent[0]["thinking"] == {"type": "disabled"} and "thinking" not in sent[1]
+
+
 def llm(monkeypatch, handler):
     monkeypatch.setenv("LLM_API_KEY", "test")
     monkeypatch.setenv("LLM_MODEL", "m")

@@ -213,6 +213,8 @@ const SERVER_ERR = {
   "Получатель или мерчант не найден": {uz: "Oluvchi yoki merchant topilmadi", en: "Recipient or merchant not found"},
   "Нельзя перевести самому себе": {uz: "O‘zingizga o‘tkazib bo‘lmaydi", en: "You cannot transfer to yourself"},
   "Карта этого клиента заблокирована по его просьбе": {uz: "Mijozning kartasi uning iltimosiga ko‘ra bloklangan", en: "This client's card is blocked at their request"},
+  "Для этой операции нет фактов в веб-демо": {uz: "Veb-demoda bu operatsiya uchun faktlar yo‘q", en: "The web demo has no facts for this operation"},
+  "LLM недоступна: нет связи": {uz: "LLM mavjud emas: aloqa yo‘q", en: "LLM unavailable: no connection"},
   "LLM отключена в веб-демо": {uz: "Veb-demoda LLM o‘chirilgan", en: "LLM is off in the web demo"},
   "В веб-демо проверяются только готовые примеры": {uz: "Veb-demoda faqat tayyor misollar tekshiriladi", en: "The web demo checks only the ready examples"},
   "Нет в веб-демо": {uz: "Veb-demoda mavjud emas", en: "Not available in the web demo"},

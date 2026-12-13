@@ -1,7 +1,8 @@
 """Статическая копия пульта для хостинга без Python (Vercel). Запуск: python -m antifraud.export_static --stage 2
 
 Ответы API заранее сохраняются в JSON, а web/static.js подменяет fetch и EventSource.
-В веб-демо работают все разделы; проверка перевода — для готовых примеров, LLM отключена.
+В веб-демо работают все разделы; проверка перевода — для готовых примеров.
+«Спросить ИИ» отвечает функция Vercel web/api/explain.js: она берёт факты из тех же карточек.
 Файл ответа (submission.csv) в копию не попадает.
 """
 from __future__ import annotations
@@ -15,6 +16,7 @@ import numpy as np
 import pandas as pd
 from fastapi.testclient import TestClient
 
+from .explain import LANG_NOTE, LEVELS, PROMPT
 from .pipeline import HIGH, LIGHT, MEDIUM
 from .server import STREAM, WEB, State, brief, create_app
 
@@ -33,6 +35,13 @@ def slim(b: dict) -> dict:
 def dump(path: Path, obj) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def export_function(out: Path) -> None:
+    """Функция «Спросить ИИ»: промпт и разбивка карточек общие с Python, чтобы не разошлись."""
+    (out / "api").mkdir(parents=True, exist_ok=True)
+    shutil.copy(WEB / "api/explain.js", out / "api/explain.js")
+    dump(out / "api/_llm.json", {"shards": SHARDS, "levels": LEVELS, "prompt": PROMPT, "notes": LANG_NOTE})
 
 
 def export(stage: int, root: str, out: Path, light: int = 1500, medium_cards: int = 600, feed_len: int = 400) -> None:
@@ -54,8 +63,9 @@ def export(stage: int, root: str, out: Path, light: int = 1500, medium_cards: in
     (out / "index.html").write_text(html.replace("<html lang=\"ru\">", "<html lang=\"ru\" data-static=\"1\">"), encoding="utf-8")
 
     summary = api.get("/api/summary").json()
-    summary["llm"] = {"ready": False, "model": None}
+    del summary["llm"]   # подключена ли LLM, страница узнаёт у самой функции
     dump(out / "data/summary.json", summary)
+    export_function(out)
 
     # Операции: все подозрительные и «простые», плюс последние спокойные для примеров и таблицы
     keep = t[t["level"].isin([HIGH, MEDIUM])]
@@ -118,6 +128,7 @@ def export(stage: int, root: str, out: Path, light: int = 1500, medium_cards: in
     dump(out / "data/feed.json", items)
 
     (out / "vercel.json").write_text(json.dumps({
+        "functions": {"api/explain.js": {"maxDuration": 30, "includeFiles": "data/cards/**"}},
         "headers": [{"source": "/(.*)", "headers": [{"key": "X-Content-Type-Options", "value": "nosniff"},
                                                    {"key": "Content-Security-Policy",
                                                     "value": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'"}]}],

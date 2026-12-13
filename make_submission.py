@@ -10,7 +10,7 @@ from antifraud import pipeline
 def pack(team: str, answer: Path) -> Path:
     """Архив для жюри. Перечисляем файлы явно, чтобы ключи из .env и данные туда не попали."""
     files = [answer, *map(Path, ("solution.ipynb", "make_submission.py", "requirements.txt", "pytest.ini", ".env.example", "README.md", "CLAUDE.md", "complaints.csv"))]
-    for d, mask in (("antifraud", "*.py"), ("web", "*"), ("tests", "*.py"), ("docs", "*.md"), ("demo", "*.cjs")):
+    for d, mask in (("antifraud", "*.py"), ("web", "*"), ("web/api", "*.js"), ("tests", "*.py"), ("docs", "*.md"), ("demo", "*.cjs")):
         files += sorted(Path(d).glob(mask))
     out = Path(f"team_{team}.zip")
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
