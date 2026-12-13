@@ -1,0 +1,28 @@
+.venv/
+.env
+outputs/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+data/
+# Данные и материалы организаторов не публикуем
+*.pdf
+complaints.csv
+sample_submission.*
+# Сгенерированные ответы и архивы (пересобираются make_submission.py)
+team_*_stage*.csv
+*.zip
+# Тяжёлое видео демо (записывается demo/record-demo.cjs)
+demo/*.webm
+node_modules/
+site/
+.vercel/
+demo/raw/
+demo/still.png
+
+# Внутренние заметки и локальные секреты
+HANDOFF.md
+.env.*
+!.env.example
+.claude/settings.local.json

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Qalqon AI — антифрод-пульт</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script src="/i18n.js"></script>
+</head>
+<body>
+<svg hidden><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-net" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.3 10.9l9.4-4.8M7.3 13.1l9.4 4.8"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20.5h4"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M5 17L17 5M8 5h9v9"/></symbol>
+<symbol id="i-shop" viewBox="0 0 24 24"><path d="M6 8h12l1 12H5zM9 8V7a3 3 0 0 1 6 0v1"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+</defs></svg>
+
+<header class="top">
+  <a class="brand" href="/" aria-label="Qalqon AI">
+    <img src="/logo.svg" alt="" width="40" height="45">
+    <span><b>qalqon<em>.ai</em></b><small data-i18n="brand.sub">Антифрод-пульт</small></span>
+  </a>
+  <nav role="tablist" data-i18n-aria="nav" aria-label="Разделы">
+    <button role="tab" data-tab="overview" aria-selected="true"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="full" data-i18n="nav.overview">Обзор</span><span class="short" data-i18n="nav.overview">Обзор</span></button>
+    <button role="tab" data-tab="ops"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span class="full" data-i18n="nav.ops">Операции</span><span class="short" data-i18n="nav.ops">Операции</span></button>
+    <button role="tab" data-tab="net"><svg class="ic" aria-hidden="true"><use href="#i-net"/></svg><span class="full" data-i18n="nav.net">След денег</span><span class="short" data-i18n="nav.net.s">След</span></button>
+    <button role="tab" data-tab="check"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="full" data-i18n="nav.check">Проверить перевод</span><span class="short" data-i18n="nav.check.s">Проверка</span></button>
+    <button role="tab" data-tab="click"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><span class="full" data-i18n="nav.click">Оповещения Click</span><span class="short" data-i18n="nav.click.s">Click</span><span class="badge" id="badge" hidden>0</span></button>
+  </nav>
+  <div class="prefs">
+    <div class="seg" role="group" id="langs" data-i18n-aria="lang" aria-label="Язык">
+      <button type="button" data-lang="uz" lang="uz">UZ</button><button type="button" data-lang="ru" lang="ru">RU</button><button type="button" data-lang="en" lang="en">EN</button>
+    </div>
+    <button type="button" class="themebtn" id="theme"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg><span class="full"></span></button>
+  </div>
+  <button class="primary" id="play" aria-pressed="false"></button>
+</header>
+
+<main>
+  <div class="pagehead">
+    <div><h1 id="ptitle"></h1><p id="psub"></p></div>
+    <span class="stagechip" id="stage" hidden></span>
+  </div>
+  <p id="status" class="notice" role="status" data-i18n="status.loading">Загружаем результаты анализа…</p>
+
+  <section id="overview" hidden>
+    <div class="hero" id="kpis"></div>
+    <div class="cols wide-left">
+      <article class="panel"><h2 data-i18n="ov.days">Подозрительные операции по дням</h2><div id="days" class="chart"></div></article>
+      <article class="panel"><h2 data-i18n="ov.levels">Уровни риска</h2><div id="levels"></div></article>
+    </div>
+    <div class="cols">
+      <article class="panel"><h2 data-i18n="ov.schemes">Какие схемы нашли</h2><div id="schemes"></div></article>
+      <div class="stack"><article class="panel"><h2><svg class="ic sm" aria-hidden="true"><use href="#i-spark"/></svg><span data-i18n="ov.ml">На что смотрит модель</span></h2><div id="ml"></div></article>
+        <article class="panel"><h2 data-i18n="ov.hours">Доля подозрительных по часам</h2><div id="hours" class="chart"></div></article></div>
+    </div>
+    <article class="panel"><h2 data-i18n="ov.complaints">Жалобы клиентов и найденные операции</h2><div id="complaints" class="scroll"></div></article>
+  </section>
+
+  <section id="ops" hidden>
+    <form class="filters panel" id="filters">
+      <label><span data-i18n="f.level">Уровень</span> <select name="level"><option value="Подозрительный" data-i18n="lvl.Подозрительный">Подозрительный</option><option value="Простой" data-i18n="lvl.Простой">Простой</option><option value="Лёгкий" data-i18n="lvl.Лёгкий">Лёгкий</option><option value="" data-i18n="f.all">Все</option></select></label>
+      <label><span data-i18n="f.scheme">Схема</span> <select name="scheme"><option value="" data-i18n="f.allSchemes">Все схемы</option></select></label>
+      <label><span data-i18n="f.sort">Порядок</span> <select name="sort"><option value="time" data-i18n="sort.time">Сначала новые</option><option value="amount" data-i18n="sort.amount">Сначала крупные</option><option value="score" data-i18n="sort.score">По уверенности</option></select></label>
+      <label class="grow"><span data-i18n="f.q">Номер операции, клиента или мерчанта</span> <input name="q" autocomplete="off" data-i18n-ph="f.qph" placeholder="Номер из таблицы или жалобы"></label>
+      <button class="primary" data-i18n="f.find">Найти</button>
+      <a class="button" href="/api/submission.csv" download><svg class="ic sm" aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="f.csv">Скачать CSV ответа</span></a>
+    </form>
+    <div class="panel scroll flush" id="table"></div>
+    <div class="pager"><button id="prev" data-i18n="pg.prev">← Назад</button><span id="page"></span><button id="next" data-i18n="pg.next">Дальше →</button></div>
+  </section>
+
+  <section id="net" hidden>
+    <article class="panel">
+      <h2 data-i18n="net.title">Куда уходят украденные деньги</h2>
+      <p class="sub" data-i18n="net.sub"></p>
+      <div id="graph" class="scroll"></div>
+    </article>
+  </section>
+
+  <section id="check" hidden>
+    <div class="cols">
+      <form class="panel form" id="checkform">
+        <h2 data-i18n="chk.title">Проверить перевод до списания</h2>
+        <label><span data-i18n="chk.client">Клиент</span> <input name="client_id" required autocomplete="off"></label>
+        <label><span data-i18n="chk.cp">Получатель или мерчант</span> <input name="counterparty" required autocomplete="off"></label>
+        <label><span data-i18n="chk.amount">Сумма, сум</span> <input name="amount" type="number" min="1" step="any" required></label>
+        <label><span data-i18n="chk.time">Дата и время</span> <input name="timestamp" type="datetime-local" required></label>
+        <button class="primary" data-i18n="chk.btn">Проверить</button>
+        <p class="sub" data-i18n="chk.examples">Готовые примеры:</p>
+        <div class="examples" id="examples"></div>
+      </form>
+      <div class="panel" id="verdict" aria-live="polite"><p class="empty" data-i18n="chk.empty"></p></div>
+    </div>
+  </section>
+
+  <section id="click" hidden>
+    <div class="cols click">
+      <div class="phone" data-i18n-aria="click.phone" aria-label="Телефон клиента"><div class="screen" id="phone"></div></div>
+      <div class="stack"><article class="panel"><h2 data-i18n="click.feed">Поток операций</h2><ul id="feed" class="feed"><li class="empty" data-i18n="click.feedEmpty"></li></ul></article>
+      <article class="panel"><h2 data-i18n="click.inbox">Лента оповещений Click</h2><div id="inbox" aria-live="polite"></div></article></div>
+    </div>
+  </section>
+</main>
+<aside id="drawer" class="drawer" hidden role="dialog" aria-modal="false"></aside>
+<div id="toasts" class="toasts" aria-live="assertive"></div>
+<div id="tip" class="tip" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
